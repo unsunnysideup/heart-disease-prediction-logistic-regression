@@ -1,0 +1,430 @@
+---
+title: "Predicting Heart Disease"
+author: "Tiffany Sun"
+latex_engine: xelatex
+
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+require(ggformula)
+require(gridGraphics)
+require(tidyverse)
+require(gridExtra)
+require(mosaic)
+require(GGally)
+require(mosaicData)
+require(Stat2Data)
+require(lmtest) 
+require(leaps) 
+require(MASS)          
+require(car)           
+require(kableExtra)   
+require(boot)
+require(dplyr)
+
+```
+
+```{r include=FALSE}
+trellis.par.set(theme=theme.mosaic())  
+
+require(knitr)
+opts_chunk$set(
+  tidy=FALSE,    
+  size="small"   
+)
+```
+
+### Abstract
+
+This study investigates the effects of gender, age, maximum heart rate, and resting blood pressure on heart disease prediction. Using a combined dataset in Kaggle sourced from the UCI Machine Learning Repository, the study applied statistical analysis to (1) explore the individual effects of gender on predicting heart disease, (2) examine the combined effects of gender, age, maximum heart rate, and resting blood pressure on heart disease, and (3) analyze how gender affects the effects of other variables on heart disease. Results highlight the significance of gender, age, maximum heart rate, and resting blood pressure in predicting heart disease. Moreover, it reveals that resting blood pressure has varying effects in predicting heart disease based on gender. These findings address the need for future research to expand on this current study, analyze gender-specific biological and physiological factors on predicting heart diseases, and conduct longitudinal studies to enhance prediction accuracy and reliability.
+
+### Background & Significance
+
+Heart disease has been the leading cause of death since the 1950s, taking away a life every 33 seconds.^10^ Think about how many lives lost in a year. Approximately 17.9 million people die annually from heart disease worldwide.^15^ Heart disease, also known as cardiovascular disease, is a range of disorders affecting the heart and its related blood vessels. Recent statistics highlight the growing prominence of heart disease, projecting that the situation will worsen in the coming decades.^1^ In 2023, over one out of every four Americans died from heart disease.^11^ Additionally, the U.S. healthcare system spends over \$200 billion yearly on hospital care and medications related to cardiovascular diseases.^6,11^ Yet, in spite of the substantial death toll from heart disease, millions of survivors nevertheless endure chronic health problems or are at the risk of developing them.^6^
+
+Through decades-long research, scientists have determined many risk factors for heart disease, including smoking, high blood pressure, high cholesterol, gender, other existing health conditions, and age.^4,6^ However, with so many potential risk factors and the overlap of many symptoms with other diseases, detecting heart disease remains a challenge for both physicians and researchers.^2^ One potential solution to this challenge is the use of statistical models to identify key characteristics commonly associated with individuals suffering from heart disease and predict the likelihood of developing the condition.
+
+This study will use a dataset in Kaggle compiled from the University of California, Irvine's Machine Learning Repository to analyze the relationship between heart disease and four specific risk factors: Gender, Age, Maximum Heart Rate, and Resting Blood Pressure. The study aims to address the following key inquiries:
+
+1.  *How does gender affect the likelihood of heart disease?*
+2.  *What is the combined effect of gender, age, maximum heart rate, and resting blood pressure on the likelihood of heart disease?*
+3.  *Do the effects of age, maximum heart rate, and resting blood pressure on the likelihood of heart disease vary based on gender?*
+
+The null hypotheses tested throughout this study are as follows:
+
+-   **Null Hypothesis #1**: Gender does not affect the likelihood of heart disease in any way.
+
+-   **Null Hypothesis #2**: There is no meaningful effect of gender, age, maximum heart rate, and resting blood pressure on the likelihood of heart disease.
+
+-   **Null Hypothesis #3**: The effects of age, maximum heart rate, and resting blood pressure on the likelihood of heart disease do not vary based on gender.
+
+### Methods
+
+#### I. Data
+
+The dataset was sourced from Kaggle, and it is the cleaned, compilation of five other heart datasets from different countries: Cleveland, Hungarian, Switzerland, and the United States.^3^ The individual heart disease datasets are obtained from two databases within the UCI Machine Learning Repository. The first database "Heart Disease," consists of the four datasets of patients undergoing angiography in Cleveland Clinic, Hungarian Institute of Cardiology, University Hospitals in Zurich and Basel, and Veterans Administration Medical Center.^8^ The second database, "Statlog Heart" do not provide specific details pertaining to the data collection process.
+
+```{r include=FALSE}
+data <- read.csv("heart.csv")
+heart <- data %>% 
+  dplyr::select(HeartDisease, Age, RestingBP, MaxHR, Sex)
+```
+
+#### II. Variables
+
+```{r echo=FALSE}
+
+#Transforming categorical predictors
+heart$Sex <- as.character(heart$Sex)
+heart$Sex[heart$Sex == 'M'] <- "Male"
+heart$Sex[heart$Sex == 'F'] <- "Female"
+heart$Sex <- as.factor(heart$Sex)
+
+heart$HeartDisease <- as.character(heart$HeartDisease)
+heart$HeartDisease[heart$HeartDisease == 0] <- "No"
+heart$HeartDisease[heart$HeartDisease == 1] <- "Yes"
+heart$HeartDisease <- as.factor(heart$HeartDisease)
+
+kable(head(heart), caption = "Glimpse of Data 'Heart'")
+```
+
+The variables are described as below:
+
+'HeartDisease' : The response binary variable of the dataset. 1 indicates the presence and 0 indicates no presence of heart disease.
+
+'Age': An explanatory variable represent in a subject in years.
+
+'Sex': An explanatory, categorical variable representing the gender of a subject in two levels: Male and Female
+
+'MaxHR': An explanatory variable measuring the maximum heart rate achieved in a subject.
+
+'RestingBP': An explanatory variable measuring the resting blood pressure in millimeters per mercury (mm/Hg)
+
+#### III. Statistical Procedures:
+
+The data was analyzed in two primary sections. First, univariate and bivariate exploratory data analyses were conducted to examine the relationship between the categorical predictor 'Sex' and response variable 'HeartDisease,' using a bar graph and a mosaic plot. Then a simple logistic regression was utilized to model the relationship and a likelihood ratio test was conducted to evaluate its significance. In the second section, boxplots were used to perform a bivariate exploratory data analysis on 'Age,' 'RestingBP,' and 'MaxHR' and their relationships with 'HeartDisease.' A stepwise regression procedure identified the best-fitting model with the smallest AIC and residual deviance. To assess the model's linearity and independence (includes multicollinearity), a variance inflation factor (VIF) test and empirical logit graphs were used. Interaction terms were added to new models and then tested using the likelihood ratio test Additionally, the empirical logit plots were used to identify potential interaction terms, which were subsequently fitted into three additional models. These additional models were compared with the original model using a likelihood ratio test, which its results will finalize a model to be used for further analysis.
+
+**Likelihood Ratio Test (LRT)**
+
+-   Null Hypothesis: Model \# is no different from the base model.
+
+-   Alternative Hypothesis: Model \# is significantly better at predicting 'HeartDisease' than the base model.
+
+**Variance Inflation Factor Test (VIF)**
+
+-   Detects multicollinearity. A VIF above 2 indicates multicollinearity.
+
+### Results
+
+#### **A. SIMPLE LOGISTIC REGRESSION**
+
+> **I. EDA**
+
+```{R include=FALSE}
+tally(heart$Sex)
+tally(heart$Sex ~ heart$HeartDisease)
+a1 <- ggplot(heart, aes(x=Sex, fill=as.factor(Sex) )) +  
+  geom_bar(width = 0.6) +
+  scale_fill_manual(values = c("pink", "blue") ) +
+ theme(legend.position = "none") +
+  labs(title = "Distribution of Sex")
+
+a2 <- function() {
+mosaicplot(~ HeartDisease + Sex, data = heart,
+            col = c("pink", "blue"),
+           main = "Gender vs Heart Disease ",
+          cex.main = 0.8, cex.axis = 0.6)}
+
+           
+grid.echo(a2)
+a3 <- grid.grab()
+
+```
+
+```{R echo=FALSE, fig.width=8, fig.height=3}
+grid.arrange(a1, a3, ncol = 2)
+```
+
+In the data, the following count is as follows: There is a total of 725 Males and 193 Females in the dataset. Of the 410 subjects who do not have heart disease, 143 are female and 267 are male. Of the 508 subjects who do have heart disease, 458 are male and 50 are female.
+
+**II. Modeling & Assessment**
+
+Refer to Appendix #A for statistical summary of the simple logistic regression model.
+
+-   Linearity - Automatically satisfied since the model includes only a categorical predictor with no numerical ordering.
+
+-   Independence – Given that each subject is a unique individual with their own physical and health characteristics, it is satisfied
+
+-   Randomness - Considered questionable due to the data collection process, so the analysis will proceed with caution.
+
+```{r include=FALSE}
+# Reference is asymptomatic
+m1 <- glm(HeartDisease ~ Sex, data = heart, family = binomial)
+
+m0 <- glm(HeartDisease ~ 1, data = heart, family = binomial)
+
+# For a categorical predictor, the linearity assumption is always met for each of the indicator functions since a straight line always fits two points exactly
+lrtest(m0, m1)
+```
+
+A likelihood ratio test was used to assess the model's significance.
+
+1.  *Model 1 (null model): HeartDisease \~ 1*
+2.  *Model 2: HeartDisease \~ Sex*
+
+The test results show that Model 2 has a chi-square value of 286.39 and a p-value near 0. Since the p-value is less than 0.05, we reject the null hypothesis and conclude that the model predicting 'HeartDisease' with 'Sex' is statistically significant, warranting its use for further analysis.
+
+$$Logit(HeartDisease) = -1.051 + 1.590(SexMale) $$**INTERPRETATION:** The model predicts that males are approximately 4.90 times likely to risk heart disease compared to females.
+
+#### B**. Multiple Logistic Regression**
+
+> **I. BIVARIATE AND MULTIVARIATE EDA**
+
+```{r echo=FALSE, fig.width=8, fig.height=4}
+
+g1 <- gf_boxplot(factor(HeartDisease) ~ MaxHR, data = heart, color = "lightpink") + labs(title = "Heart Disease Vs. Predictor", y = "Heart Disease")
+
+g2 <- gf_boxplot(factor(HeartDisease) ~ Age, data = heart, color = "lightpink") + labs(y = "Heart Disease")
+
+g3 <- gf_boxplot(factor(HeartDisease) ~ RestingBP, data = heart, color = "lightpink") + labs(y = "Heart Disease")
+
+
+grid.arrange(g1, g2,g3, nrow = 3)
+```
+
+Please refer to Appendix #B for full numerical data summaries. In heart disease cases, age ranges from 31 to 77, with a mean of 56. MaxHR ranges from 60 to 126, with a mean of 127.66. RestingBP ranges from 0 to 145, with a mean of 134.19. In normal cases, age ranges from 28 to 76, with a mean of 50.55. MaxHR ranges from 69 to 150, with a mean of 148.15. RestingBP ranges from 80 to 140, with a mean of 130.18. This is further reinforced in the boxplots, where both Age and RestingBP have higher medians in heart disease cases, while MaxHR has a lower median in heart disease cases.
+
+**II. MODELING & ASSESSMENT**
+
+```{r echo=FALSE}
+
+mod.intercept <- glm(HeartDisease ~ 1, data = heart, family = binomial)  
+mod.all <- glm(HeartDisease ~ Age + MaxHR + RestingBP + Sex, data = heart, family = binomial)  
+results <- stepAIC(mod.intercept, scope = list(lower = mod.intercept, upper = mod.all),  
+        direction = "both", trace = FALSE)$anova  
+
+kable(results, caption = "Stepwise Selection Results")
+```
+
+The stepwise regression procedure selected the multiple logistic regression model based on the smallest residual deviance and AIC, which includes all predictors: 'Sex,' 'Age,' 'MaxHR,' and 'RestingBP' to predict the binary response variable 'HeartDisease.' Refer to Appendix #C for the model's statistical summary.
+
+```{r echo=FALSE}
+m2 <- glm(HeartDisease ~ Age + Sex + RestingBP + MaxHR, data = heart, family = binomial)
+```
+
+-   Linearity - The empirical logit plots, which examine the relationships between the log-odds of the response variable (HeartDisease) and each of the three quantitative variables—Age, MaxHR, and RestingBP—illustrate linearity with no signs of patterns.
+
+-   Independence - The variance inflation factors for all variables are less than two, which is indicative of no significant multicollinearity (Please refer to Appendix #D) This, combined with the fact that each subject is unique and cannot be altered by other subjects, satisfies the independence assumption.
+
+-   Randomness - Due to unclear data collection, randomness is questionable.
+
+-   Unusual Features - Given the results of Cook's Distance Vs. Leverage model in Appendix #E, there is one data point (Subject #450) with unusually high leverage.
+
+```{r include=FALSE}
+# Eliminating extreme leverage
+extremely_high_leverage_point <- which(hatvalues(m2) > .06); 
+
+heart2 <- heart[-450, ]
+
+```
+
+Data Transformation:\
+The data for subject #450 is excluded and will be refitted using multiple logistic regression. Conditions are rechecked, and it is confirmed that there are no unusual features influencing the model, as shown in Appendix #E, H, and the empirical logit plot below. Refer to Appendix #G for statistical summary of the model.
+
+```{r echo=FALSE, fig.width=8, fig.height=3}
+par(mfrow = c(1, 3))
+
+emplogitplot2(as.factor(HeartDisease) ~ Age + Sex, data = heart2, putlegend = "bottomright", ngroups = 10, showplot = TRUE)
+
+emplogitplot2(as.factor(HeartDisease) ~ MaxHR + Sex, data = heart2, putlegend = "topright", ngroups = 10, showplot = TRUE)
+
+emplogitplot2(as.factor(HeartDisease) ~ RestingBP + Sex, data = heart2, putlegend = "bottomright", ngroups = 8, showplot = TRUE)
+
+```
+
+```{R echo=FALSE}
+
+heart2 <- heart[-450,]
+
+m3 <- glm(HeartDisease ~ Sex + Age + MaxHR + RestingBP, data = heart2, family = "binomial")
+```
+
+**IV. MODEL COMPARISONS**
+
+In the empirical logit plots, two models illustrate potential interaction effects, as their slopes appear to intersect at a point beyond the models. This suggests that MaxHR and RestingBP have varying effects on the likelihood of heart disease depending on gender.
+
+To determine the significance of the interaction terms and whether they should be included in the multiple logistic regression, two models are created with the interaction term added in ascending order (Refer to Appendix #I) for statistical summary of the models. They are then compared through a likelihood ratio test to determine the finalized model.
+
+1.  Model 1: HeartDisease \~ Sex + Age + MaxHR + RestingBP
+2.  Model 2: HeartDisease \~ Sex + Age + MaxHR + RestingBP + RestingBP:Sex
+3.  Model 3: HeartDisease \~ Sex + Age + MaxHR + RestingBP + RestingBP:Sex + MaxHR:Sex
+
+```{r include=FALSE}
+# Two additional models
+
+m4 <- glm(HeartDisease ~ Age + MaxHR + RestingBP + Sex + RestingBP:Sex, data = heart2, family = "binomial")
+
+m5 <- glm(HeartDisease ~ Age + MaxHR + Sex + MaxHR:Sex + RestingBP:Sex, data = heart2, family = "binomial")
+
+lrtest(m3, m4, m5)
+```
+
+Given the results of the likelihood ratio test, only Model 2 has a chi-square value of 9.1147 with a p-value smaller than 0.05 (0.002 \< 0.05). Therefore, there is enough evidence to reject the null hypothesis. As such, the final model predicts 'HeartDisease' using all the main terms and the interaction term 'RestingBP:Sex'.
+
+$$
+\begin{aligned}
+\text{Logit(HeartDisease)} = -3.089 + 0.038(\text{Age}) - 0.030(\text{MaxHR}) + 0.032(\text{RestingBP}) \\
++ 5.733(\text{SexMale}) - 0.032(\text{RestingBP} \times \text{SexMale})
+\end{aligned}
+$$
+
+**INTERPRETATION:** The model indicates that every yearly increase in age makes individuals approximately 1.04 times more likely to develop heart disease. Conversely, each additional heartbeat in maximum heart rate reduces the likelihood of heart disease by about 0.03 times. An increase of 1 mm/Hg in resting blood pressure is associated with a 1.03 times higher likelihood of heart disease. Males are approximately 308.89 times more likely to develop heart disease than females. Additionally, the interaction between resting blood pressure and sex suggests that for males, each additional mm/Hg of resting blood pressure decreases the odds of heart disease by 0.75.
+
+### Discussion
+
+The objective of this study was to explore the effects of gender, age, maximum heart rate, and resting blood pressure on heart disease risk, with a particular with a focus on gender and its interaction with other factors. Using data from the UCI Machine Learning Repository and logistic regression models, the study confirmed the significant influence of these factors on heart disease, also highlighting the interaction between resting blood pressure and gender. Key findings showed that both age and resting blood pressure increased heart disease risk, with being male raising the risk 4.9 times more than females alone. In contrast, maximum heart rate had a negative coefficient, a lower maximum heart rate was associated with higher risk, reflecting reduced cardiovascular weakness and reduced flexibility. The interaction term indicates that resting blood pressure has a weaker effect on heart disease risk for males than for females.
+
+These results are consistent with existing research: Increased age and lower maximum heart rate signifies reduced cardiovascular function and efficiency, while high resting blood pressure exacerbates the risk by enlarging the left ventricle, making the heart less effective at pumping blood.^8,12,13^ Gender differences are also significant, with men being biologically predisposed to higher blood pressure and women experiencing a more direct effect of resting blood pressure, especially after menopause.^12^ This is due to the decline in estrogen levels after menopause, which increases women's vulnerability to heart disease.^12^ As such, women would experience a more pronounced effect of resting blood pressure, thereby posing a heightened risk to heart disease.
+
+**I. Limitations**
+
+This study has several limitations. First, the dataset combines records from the 'Heart Disease' and 'Statlog (Heart)' datasets in the UCI Machine Learning Repository. While the 'Heart Disease' dataset mentions data collected from patients undergoing angiography at specific medical sites, its sampling methods are unspecified. Additionally, the 'Statlog (Heart)' dataset lacks details about its data collection procedures, introducing uncertainty in the study's interpretability. Despite these issues, the study proceeded with caution for the final project. Furthermore, the dataset has a gender imbalance, with 725 male and 193 female participants, which may introduce bias and affect the reliability and interpretability of the results.
+
+**II. Implications**
+
+Future research should place emphasis on transparent data collection, including detailed sampling methods and patient demographics, to ensure valid and interpretable results. Given the varying effects of resting blood pressure on heart disease by gender, further studies should explore how biological and physiological factors interact with known risk factors, providing deeper insights into the relationship of heart disease and gender. Longitudinal studies would also help model long-term effects of variables like maximum heart rate, resting blood pressure, and gender, improving accuracy and reliable predictions. Overall, the study emphasizes the impact of age, gender, maximum heart rate, and resting blood pressure on heart disease, particularly the varying gender-based effects of resting blood pressure. Addressing the research gaps and limitations, as discussed before improve the accuracy and reliable predictions, which can be used to develop better heart disease prevention and diagnosis strategies, thereby also reducing gender disparities in treatment.
+
+\newpage
+
+### Appendix
+
+A. Summary of Statistics for the model 'm1' predicting 'HeartDisease' with 'Sex'
+
+```{r}
+msummary(m1)
+```
+
+B. Bivariate Statistics: Age
+
+```{r echo=FALSE}
+heart %>%
+  unnest(Age) %>%  # 
+  group_by(HeartDisease) %>%
+  summarise(favstats(Age)) %>%
+  kable()
+```
+
+Bivariate Statistics: Age
+
+```{r echo=FALSE}
+ heart %>%
+  group_by(HeartDisease) %>%
+  summarise(favstats(MaxHR)) %>%
+  kable()
+```
+
+Bivariate Statistics: Age
+
+```{r echo=FALSE}
+heart %>%
+  group_by(HeartDisease) %>%
+  summarise(favstats(RestingBP)) %>%
+  kable()
+```
+
+C. Summary of Statistics for the model 'm2' predicting 'HeartDisease' with 'Sex', 'Age', 'RestingBP', and 'MaxHR'
+
+```{r echo=FALSE}
+msummary(m2)
+```
+
+D. Variance Inflation Factor Test
+
+```{R echo=FALSE, message=FALSE, fig.width = 8, fig.width = 4}
+
+# Calculate VIF and convert to a data frame
+vif_values <- as.data.frame(vif(m2))
+vif_values <- vif_values[, 1, drop = FALSE]  # Keep only the first column (VIF values)
+colnames(vif_values) <- "VIF" 
+
+# Add a column to indicate multicollinearity status based on a VIF threshold (e.g., > 5)
+vif_values$Multicollinear <- ifelse(vif_values$VIF > 5, "Yes", "No")
+
+kable(vif_values, caption = "Variance Inflation Factor (VIF) for Predictors and Multicollinearity Status \\label{table:VIF}", booktabs = TRUE, digits = 3, escape = FALSE)
+
+```
+
+E. Cook's Dist vs Leverage for m2 (Left) and m3 (Right)
+
+```{R include=FALSE}
+#Checking Unusual Features
+b1 <- mplot(m2, which=6)
+b2 <- mplot(m3, which = 6)
+
+```
+
+```{R echo = FALSE, fig.wid = 5, fig.height = 3}
+grid.arrange(b1,b2, ncol=2)
+
+# Eliminating extreme leverage
+extremely_high_leverage_point <- which(hatvalues(m2) > .06); 
+
+```
+
+F. Data Point Corresponding to Extreme High Leverage Point
+
+```{R}
+extremely_high_leverage_point
+```
+
+G. Summary of Statistics for the model 'm3' excluding data point #450 predicting 'HeartDisease' with 'Sex', 'Age', 'RestingBP', and 'MaxHR'
+
+```{R echo=FALSE}
+msummary(m3)
+```
+
+H. VIF Test of m3
+
+```{R echo=FALSE, message=FALSE, fig.width = 8, fig.width = 4}
+
+# Calculate VIF and convert to a data frame
+vif_values <- as.data.frame(vif(m3))
+vif_values <- vif_values[, 1, drop = FALSE]  # Keep only the first column (VIF values)
+colnames(vif_values) <- "VIF" 
+
+# Add a column to indicate multicollinearity status based on a VIF threshold (e.g., > 5)
+vif_values$Multicollinear <- ifelse(vif_values$VIF > 5, "Yes", "No")
+
+kable(vif_values, caption = "Variance Inflation Factor (VIF) for Predictors and Multicollinearity Status \\label{table:VIF}", booktabs = TRUE, digits = 3, escape = FALSE)
+```
+
+I. Summary of Statistics for the model 'm4' predicting 'HeartDisease' with 'Sex', 'Age', 'RestingBP', 'MaxHR', and 'RestingBP:SexMale'.
+
+```{R echo=FALSE}
+msummary(m4)
+```
+
+Summary of Statistics for the model 'm5' predicting 'HeartDisease' with 'Sex', 'Age', 'RestingBP', 'MaxHR', 'MaxHR:SexMale', 'SexFemale:RestingBP', and 'SexMale:RestingBP'.
+
+```{R echo=FALSE}
+msummary(m5)
+```
+
+### BIBLIOGRAPHY
+
+1.  Bozkurt, B., Ahmad, T., Alexander, K., Baker, W. L., Bosak, K., Breathett, K., Carter, S., Drazner, M. H., Dunlay, S. M., Fonarow, G. C., Greene, S. J., Heidenreich, P., Ho, J. E., Hsich, E., Ibrahim, N. E., Jones, L. M., Khan, S. S., Khazanie, P., Koelling, T., Lee, C. S., … WRITING COMMITTEE MEMBERS (2024). HF STATS 2024: Heart Failure Epidemiology and Outcomes Statistics An Updated 2024 Report from the Heart Failure Society of America. *Journal of cardiac failure*, S1071-9164(24)00232-X. Advance online publication. <https://doi.org/10.1016/j.cardfail.2024.07.001>
+2.  Brunner-La Rocca, H. P., Fleischhacker, L., Golubnitschaja, O., Heemskerk, F., Helms, T., Hoedemakers, T., Allianses, S. H., Jaarsma, T., Kinkorova, J., Ramaekers, J., Ruff, P., Schnur, I., Vanoli, E., Verdu, J., & Zippel-Schultz, B. (2016). Challenges in personalised management of chronic diseases-heart failure as prominent example to advance the care process. *The EPMA journal*, *7*(1), 2. <https://doi.org/10.1186/s13167-016-0051-9>
+3.  Fedesoriano. (September 2021). Heart Failure Prediction Dataset. Retrieved [Date Retrieved] from <https://www.kaggle.com/fedesoriano/heart-failure-prediction>.
+4.  Fryar CD, Chen T-C, Li X. Prevalence of uncontrolled risk factors for cardiovascular disease: United States, 1999–2010. *NCHS Data Brief*. 2012;(103):1–8.
+5.  Hajar R. (2017). Risk Factors for Coronary Artery Disease: Historical Perspectives. *Heart views : the official journal of the Gulf Heart Association*, *18*(3), 109–114. <https://doi.org/10.4103/HEARTVIEWS.HEARTVIEWS_106_17>
+6.  Institute of Medicine (US) Committee on a National Surveillance System for Cardiovascular and Select Chronic Diseases. A Nationwide Framework for Surveillance of Cardiovascular and Chronic Lung Diseases. Washington (DC): National Academies Press (US); 2011. 2, Cardiovascular Disease. Available from: <https://www.ncbi.nlm.nih.gov/books/NBK83160/>
+7.  Jakovljevic D. G. (2018). Physical activity and cardiovascular aging: Physiological and molecular insights. *Experimental gerontology*, *109*, 67–74. <https://doi.org/10.1016/j.exger.2017.05.016>
+8.  Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989). Heart Disease [Dataset]. UCI Machine Learning Repository. <https://doi.org/10.24432/C52P4X>.
+9.  Mayo Clinic Staff. (2023). High blood pressure dangers: Hypertension's effects on your body. Mayo Clinic. [https://www.mayoclinic.org/diseases-conditions/high-blood-pressure/in-depth/high-blood-pressure/art-20045868](https://www.mayoclinic.org/diseases-conditions/high-blood-pressure/in-depth/high-blood-pressure/art-20045868#){.uri}
+10. National Center for Health Statistics. Multiple Cause of Death 2018–2022 on CDC WONDER Database. Accessed May 3, 2024. <https://wonder.cdc.gov/mcd.html>
+11. Nora Eccles Harrison Cardiovascular Research & Training Institute. (n.d.). *2024 Heart Disease Statistics and Their Implications for Public Health*. CVRTI. <https://cvrti.utah.edu/2024-heart-disease-statistics-and-their-implications/>
+12. Reckelhoff J. F. (2001). Gender differences in the regulation of blood pressure. *Hypertension (Dallas, Tex. : 1979)*, *37*(5), 1199–1208. <https://doi.org/10.1161/01.hyp.37.5.1199>
+13. Saheera, S., & Krishnamurthy, P. (2020). Cardiovascular Changes Associated with Hypertensive Heart Disease and Aging. *Cell transplantation*, *29*, 963689720920830. <https://doi.org/10.1177/0963689720920830>
+14. Statlog (Heart) [Dataset]. UCI Machine Learning Repository. <https://doi.org/10.24432/C57303>.
+15. World Health Organization. (2021). Cardiovascular diseases (CVDs) [Fact sheet].

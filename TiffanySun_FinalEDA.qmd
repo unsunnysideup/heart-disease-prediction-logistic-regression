@@ -1,0 +1,139 @@
+---
+title: "Predicting Heart Disease"
+author: "Tiffany Sun"
+date: "2024-11-21"
+output: 
+  pdf_document
+---
+
+```{r setup, include=FALSE}
+require(ggformula)
+require(gridGraphics)
+require(tidyverse)
+require(gridExtra)
+require(mosaic)
+require(GGally)
+require(mosaicData)
+require(Stat2Data)
+require(lmtest) 
+```
+
+
+```{r include=FALSE}
+trellis.par.set(theme=theme.mosaic())  
+
+require(knitr)
+opts_chunk$set(
+  tidy=FALSE,    
+  size="small"   
+)
+
+```
+
+## INTRODUCTION
+
+Cardiovascular diseases are the leading cause of death, with over 17 million lives lost globally each year (statistics produced by WHO). According to the CDC, a person dies from cardiovascular disease every 33 seconds. Given the scale of this global health concern, researchers and scientists have been working to reduce mortality rates associated with cardiovascular diseases. However, sometimes these diseases go undetected until it’s too late.
+
+What causes cardiovascular diseases? Or, in other words, what are the risk factors that contribute to them?
+
+The main research inquiry of this proposal aims to predict heart failure based on four factors: age, cholesterol, chest pain type, and resting blood pressure. Additionally, the inquiry will assess the severity of the effect each factor has on the risk of heart disease. This research is of great interest as it contributes to the understanding of cardiovascular diseases and may provide insights to improve early diagnosis and inform preventive measures, ultimately helping to alleviate one of the biggest public health issues.
+
+## DATASET
+
+The dataset is sourced from Kaggle, and it is the cleaned, compilation of five other heart datasets from different countries: Cleveland, Hungarian, Switzerland, and the United States: fedesoriano. (September 2021). Heart Failure Prediction Dataset. Retrieved from <https://www.kaggle.com/fedesoriano/heart-failure-prediction>.
+
+```{R echo=FALSE}
+data <- read.csv("heart.csv")
+
+heart <- select(data, c('HeartDisease','Age','RestingBP', 'Cholesterol', 'ChestPainType'))
+head(heart)
+```
+
+### Variables
+
+The variables are described as below:
+
+'HeartDisease' : The response binary variable of the dataset. 1 indicates the presence and 0 indicates no presence of heart disease.
+
+'Age': An explanatory variable represent in a subject in years.
+
+'ChestPainType': An explanatory, categorical variable representing the type of chest pain present in a subject. There are four levels: 'ATA' - Atypical Angina, 'ASY' - Asymptomatic, 'NAP' - None Angina Pain, and 'TA' - Typical Angina
+
+'Cholesterol': An explanatory variable measuring the quantity of serum cholesterol in milligrams per deciliter (mm/dL)
+
+## EXPLORATORY DATA ANALYSIS
+
+### Summary of Data
+
+```{r echo=FALSE}
+data <- read.csv("heart.csv")
+heart <- select(data, c('HeartDisease','Age','Cholesterol', 'ChestPainType', 'RestingBP'))
+
+## Transforming Categorical Variables
+heart$HeartDisease <- as.character(heart$HeartDisease)
+heart$HeartDisease[heart$HeartDisease == "0"] <- "No"
+heart$HeartDisease[heart$HeartDisease == "1"] <- "Yes"
+heart$HeartDisease <- as.factor(heart$HeartDisease)
+
+heart$ChestPainType <- as.factor(heart$ChestPainType)
+```
+
+```{r echo=FALSE}
+summary(heart)
+```
+
+The dataset has 918 observations of 5 variables. There is no missing data, which is crucial as missing data can induce model bias and errors, hindering the model's performance in its entirety.
+
+### Bivariate Analysis
+
+```{r echo = FALSE}
+##ChestPainType
+m0 <- gf_counts(~ as.factor(HeartDisease), fill = ~ ChestPainType, position = position_dodge(), data = heart) + labs(x="Heart Disease(No | Yes)")
+
+##All Three Other Quantitative
+
+m1 <- ggplot(heart, aes(x = as.factor(HeartDisease), y = Age)) + 
+    geom_boxplot(fill = c("lightblue", "yellow")) + 
+    labs(x = "", y = "Age") 
+m2 <- ggplot(heart, aes(x = as.factor(HeartDisease), y = Cholesterol)) + 
+    geom_boxplot(fill = c("lightblue", "yellow")) + 
+    labs(x = "HeartDisease (No | Yes)", y = "Cholesterol")
+m3 <-ggplot(heart, aes(x = as.factor(HeartDisease), y = RestingBP)) + 
+    geom_boxplot(fill = c("lightblue", "yellow")) + 
+    labs(x = "", y = "RestingBP")
+
+grid.arrange(m0, m1, m2, m3, nrow = 2, ncol = 2)
+
+```
+
+### Multivariate Analysis
+
+```{r include=FALSE}
+
+mp <- function() {
+  mosaicplot(~ HeartDisease + ChestPainType, data = heart,
+           col = c("lightblue", "pink", "lightgreen", "purple"),
+           main = " ")}
+
+grid.echo(mp)
+g0 <- grid.grab()
+
+```
+
+```{r echo=FALSE}
+g1 <- gf_boxplot(factor(HeartDisease) ~ Cholesterol, color = ~ ChestPainType, data = heart) + labs(y = "Heart Disease")
+
+
+g2 <- gf_boxplot(factor(HeartDisease) ~ Age, color = ~ ChestPainType, data = heart) + labs(y = "Heart Disease")
+
+g3 <- gf_boxplot(factor(HeartDisease) ~ RestingBP, color = ~ ChestPainType, data = heart) + labs(y = "Heart Disease")
+
+grid.arrange(g0, g1, g2,g3, nrow = 2, ncol = 2)
+
+```
+
+## CONCLUSION
+
+In this EDA, the data is examined both on a bivariate and multivariate level. In the bivariate analysis, the data illustrates significant differences in the number of heart disease occurrences based on the four types of chest pain. The boxplots, which demonstrate the relationship between heart disease and each of the three predictors -cholesterol, age, and resting blood pressure, highlight several outliers. Additionally, there is a trend in the relationship between heart disease and age, in which older age associates to a higher likelihood of heart disease. There may also be an slight association between lower cholesterol and likelihood of heart disease as well as the association between higher resting blood pressure and likelihood of heart disease. This will be examined thoroughly in the project. In the multivariate analysis, boxplots, each separated by the four types of chest pain, were implemented to explore the relationships between heart disease and each of the three quantitative variables. As expected from the bivariate analysis, there were several outliers detected. Additionally, several trends were discovered. Individuals with atypical angina who had heart disease seem to be associated with having higher resting blood pressure. Individuals who are older in age seem to have higher likelihood of heart disease, which corroborated with the boxplot finding previously in the bivariate analysis. Interestingly, individuals with typical angina and atypical angina seem to be associated with a higher likelihood of cholesterol.
+
+As such, a multiple logistic regression model is appropriate for the data analysis due to the findings from the bivariate and multivariate EDA. It would be able to provide insight to these relationships by simultaneously analyzing the effects of cholesterol, age, resting blood pressure and types of chest pains, to not only understand the factors that may increase likelihood of heart disease, but also provide a solution to the research inquiry that inspired this proposal in the beginning.
