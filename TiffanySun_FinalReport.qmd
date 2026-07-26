@@ -2,6 +2,7 @@
 title: "Predicting Heart Disease"
 author: "Tiffany Sun"
 latex_engine: xelatex
+format: html
 
 ---
 
