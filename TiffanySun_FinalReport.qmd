@@ -2,7 +2,10 @@
 title: "Predicting Heart Disease"
 author: "Tiffany Sun"
 latex_engine: xelatex
-format: html
+format:
+  html:
+    theme: litera
+
 
 ---
 
@@ -16,23 +19,23 @@ require(mosaic)
 require(GGally)
 require(mosaicData)
 require(Stat2Data)
-require(lmtest) 
-require(leaps) 
-require(MASS)          
-require(car)           
-require(kableExtra)   
+require(lmtest)
+require(leaps)
+require(MASS)
+require(car)
+require(kableExtra)
 require(boot)
 require(dplyr)
 
 ```
 
 ```{r include=FALSE}
-trellis.par.set(theme=theme.mosaic())  
+trellis.par.set(theme = theme.mosaic())
 
 require(knitr)
 opts_chunk$set(
-  tidy=FALSE,    
-  size="small"   
+  tidy = FALSE,
+  size = "small"
 )
 ```
 
@@ -68,7 +71,7 @@ The dataset was sourced from Kaggle, and it is the cleaned, compilation of five 
 
 ```{r include=FALSE}
 data <- read.csv("data/heart.csv")
-heart <- data %>% 
+heart <- data %>%
   dplyr::select(HeartDisease, Age, RestingBP, MaxHR, Sex)
 ```
 
