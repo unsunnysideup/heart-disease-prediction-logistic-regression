@@ -66,7 +66,7 @@ The null hypotheses tested throughout this study are as follows:
 The dataset was sourced from Kaggle, and it is the cleaned, compilation of five other heart datasets from different countries: Cleveland, Hungarian, Switzerland, and the United States.^3^ The individual heart disease datasets are obtained from two databases within the UCI Machine Learning Repository. The first database "Heart Disease," consists of the four datasets of patients undergoing angiography in Cleveland Clinic, Hungarian Institute of Cardiology, University Hospitals in Zurich and Basel, and Veterans Administration Medical Center.^8^ The second database, "Statlog Heart" do not provide specific details pertaining to the data collection process.
 
 ```{r include=FALSE}
-data <- read.csv("heart.csv")
+data <- read.csv("data/heart.csv")
 heart <- data %>% 
   dplyr::select(HeartDisease, Age, RestingBP, MaxHR, Sex)
 ```
