@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.40">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Tiffany Sun">
+
+<title>Predicting Heart Disease</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="TiffanySun_FinalReport_files/libs/clipboard/clipboard.min.js"></script>
+<script src="TiffanySun_FinalReport_files/libs/quarto-html/quarto.js"></script>
+<script src="TiffanySun_FinalReport_files/libs/quarto-html/popper.min.js"></script>
+<script src="TiffanySun_FinalReport_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="TiffanySun_FinalReport_files/libs/quarto-html/anchor.min.js"></script>
+<link href="TiffanySun_FinalReport_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="TiffanySun_FinalReport_files/libs/quarto-html/quarto-syntax-highlighting-549806ee2085284f45b00abea8c6df48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="TiffanySun_FinalReport_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="TiffanySun_FinalReport_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="TiffanySun_FinalReport_files/libs/bootstrap/bootstrap-973236bd072d72a04ee9cd82dcc9cb29.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Predicting Heart Disease</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Tiffany Sun </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="abstract" class="level3">
+<h3 class="anchored" data-anchor-id="abstract">Abstract</h3>
+<p>This study investigates the effects of gender, age, maximum heart rate, and resting blood pressure on heart disease prediction. Using a combined dataset in Kaggle sourced from the UCI Machine Learning Repository, the study applied statistical analysis to (1) explore the individual effects of gender on predicting heart disease, (2) examine the combined effects of gender, age, maximum heart rate, and resting blood pressure on heart disease, and (3) analyze how gender affects the effects of other variables on heart disease. Results highlight the significance of gender, age, maximum heart rate, and resting blood pressure in predicting heart disease. Moreover, it reveals that resting blood pressure has varying effects in predicting heart disease based on gender. These findings address the need for future research to expand on this current study, analyze gender-specific biological and physiological factors on predicting heart diseases, and conduct longitudinal studies to enhance prediction accuracy and reliability.</p>
+</section>
+<section id="background-significance" class="level3">
+<h3 class="anchored" data-anchor-id="background-significance">Background &amp; Significance</h3>
+<p>Heart disease has been the leading cause of death since the 1950s, taking away a life every 33 seconds.<sup>10</sup> Think about how many lives lost in a year. Approximately 17.9 million people die annually from heart disease worldwide.<sup>15</sup> Heart disease, also known as cardiovascular disease, is a range of disorders affecting the heart and its related blood vessels. Recent statistics highlight the growing prominence of heart disease, projecting that the situation will worsen in the coming decades.<sup>1</sup> In 2023, over one out of every four Americans died from heart disease.<sup>11</sup> Additionally, the U.S. healthcare system spends over $200 billion yearly on hospital care and medications related to cardiovascular diseases.<sup>6,11</sup> Yet, in spite of the substantial death toll from heart disease, millions of survivors nevertheless endure chronic health problems or are at the risk of developing them.<sup>6</sup></p>
+<p>Through decades-long research, scientists have determined many risk factors for heart disease, including smoking, high blood pressure, high cholesterol, gender, other existing health conditions, and age.<sup>4,6</sup> However, with so many potential risk factors and the overlap of many symptoms with other diseases, detecting heart disease remains a challenge for both physicians and researchers.<sup>2</sup> One potential solution to this challenge is the use of statistical models to identify key characteristics commonly associated with individuals suffering from heart disease and predict the likelihood of developing the condition.</p>
+<p>This study will use a dataset in Kaggle compiled from the University of California, Irvine’s Machine Learning Repository to analyze the relationship between heart disease and four specific risk factors: Gender, Age, Maximum Heart Rate, and Resting Blood Pressure. The study aims to address the following key inquiries:</p>
+<ol type="1">
+<li><em>How does gender affect the likelihood of heart disease?</em></li>
+<li><em>What is the combined effect of gender, age, maximum heart rate, and resting blood pressure on the likelihood of heart disease?</em></li>
+<li><em>Do the effects of age, maximum heart rate, and resting blood pressure on the likelihood of heart disease vary based on gender?</em></li>
+</ol>
+<p>The null hypotheses tested throughout this study are as follows:</p>
+<ul>
+<li><p><strong>Null Hypothesis #1</strong>: Gender does not affect the likelihood of heart disease in any way.</p></li>
+<li><p><strong>Null Hypothesis #2</strong>: There is no meaningful effect of gender, age, maximum heart rate, and resting blood pressure on the likelihood of heart disease.</p></li>
+<li><p><strong>Null Hypothesis #3</strong>: The effects of age, maximum heart rate, and resting blood pressure on the likelihood of heart disease do not vary based on gender.</p></li>
+</ul>
+</section>
+<section id="methods" class="level3">
+<h3 class="anchored" data-anchor-id="methods">Methods</h3>
+<section id="i.-data" class="level4">
+<h4 class="anchored" data-anchor-id="i.-data">I. Data</h4>
+<p>The dataset was sourced from Kaggle, and it is the cleaned, compilation of five other heart datasets from different countries: Cleveland, Hungarian, Switzerland, and the United States.<sup>3</sup> The individual heart disease datasets are obtained from two databases within the UCI Machine Learning Repository. The first database “Heart Disease,” consists of the four datasets of patients undergoing angiography in Cleveland Clinic, Hungarian Institute of Cardiology, University Hospitals in Zurich and Basel, and Veterans Administration Medical Center.<sup>8</sup> The second database, “Statlog Heart” do not provide specific details pertaining to the data collection process.</p>
+</section>
+<section id="ii.-variables" class="level4">
+<h4 class="anchored" data-anchor-id="ii.-variables">II. Variables</h4>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Glimpse of Data ‘Heart’</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">HeartDisease</th>
+<th style="text-align: right;">Age</th>
+<th style="text-align: right;">RestingBP</th>
+<th style="text-align: right;">MaxHR</th>
+<th style="text-align: left;">Sex</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">172</td>
+<td style="text-align: left;">Male</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">156</td>
+<td style="text-align: left;">Female</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">37</td>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: left;">Male</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">138</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: left;">Female</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">122</td>
+<td style="text-align: left;">Male</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">170</td>
+<td style="text-align: left;">Male</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The variables are described as below:</p>
+<p>‘HeartDisease’ : The response binary variable of the dataset. 1 indicates the presence and 0 indicates no presence of heart disease.</p>
+<p>‘Age’: An explanatory variable represent in a subject in years.</p>
+<p>‘Sex’: An explanatory, categorical variable representing the gender of a subject in two levels: Male and Female</p>
+<p>‘MaxHR’: An explanatory variable measuring the maximum heart rate achieved in a subject.</p>
+<p>‘RestingBP’: An explanatory variable measuring the resting blood pressure in millimeters per mercury (mm/Hg)</p>
+</section>
+<section id="iii.-statistical-procedures" class="level4">
+<h4 class="anchored" data-anchor-id="iii.-statistical-procedures">III. Statistical Procedures:</h4>
+<p>The data was analyzed in two primary sections. First, univariate and bivariate exploratory data analyses were conducted to examine the relationship between the categorical predictor ‘Sex’ and response variable ‘HeartDisease,’ using a bar graph and a mosaic plot. Then a simple logistic regression was utilized to model the relationship and a likelihood ratio test was conducted to evaluate its significance. In the second section, boxplots were used to perform a bivariate exploratory data analysis on ‘Age,’ ‘RestingBP,’ and ‘MaxHR’ and their relationships with ‘HeartDisease.’ A stepwise regression procedure identified the best-fitting model with the smallest AIC and residual deviance. To assess the model’s linearity and independence (includes multicollinearity), a variance inflation factor (VIF) test and empirical logit graphs were used. Interaction terms were added to new models and then tested using the likelihood ratio test Additionally, the empirical logit plots were used to identify potential interaction terms, which were subsequently fitted into three additional models. These additional models were compared with the original model using a likelihood ratio test, which its results will finalize a model to be used for further analysis.</p>
+<p><strong>Likelihood Ratio Test (LRT)</strong></p>
+<ul>
+<li><p>Null Hypothesis: Model # is no different from the base model.</p></li>
+<li><p>Alternative Hypothesis: Model # is significantly better at predicting ‘HeartDisease’ than the base model.</p></li>
+</ul>
+<p><strong>Variance Inflation Factor Test (VIF)</strong></p>
+<ul>
+<li>Detects multicollinearity. A VIF above 2 indicates multicollinearity.</li>
+</ul>
+</section>
+</section>
+<section id="results" class="level3">
+<h3 class="anchored" data-anchor-id="results">Results</h3>
+<section id="a.-simple-logistic-regression" class="level4">
+<h4 class="anchored" data-anchor-id="a.-simple-logistic-regression"><strong>A. SIMPLE LOGISTIC REGRESSION</strong></h4>
+<blockquote class="blockquote">
+<p><strong>I. EDA</strong></p>
+</blockquote>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="TiffanySun_FinalReport_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>In the data, the following count is as follows: There is a total of 725 Males and 193 Females in the dataset. Of the 410 subjects who do not have heart disease, 143 are female and 267 are male. Of the 508 subjects who do have heart disease, 458 are male and 50 are female.</p>
+<p><strong>II. Modeling &amp; Assessment</strong></p>
+<p>Refer to Appendix #A for statistical summary of the simple logistic regression model.</p>
+<ul>
+<li><p>Linearity - Automatically satisfied since the model includes only a categorical predictor with no numerical ordering.</p></li>
+<li><p>Independence – Given that each subject is a unique individual with their own physical and health characteristics, it is satisfied</p></li>
+<li><p>Randomness - Considered questionable due to the data collection process, so the analysis will proceed with caution.</p></li>
+</ul>
+<p>A likelihood ratio test was used to assess the model’s significance.</p>
+<ol type="1">
+<li><em>Model 1 (null model): HeartDisease ~ 1</em></li>
+<li><em>Model 2: HeartDisease ~ Sex</em></li>
+</ol>
+<p>The test results show that Model 2 has a chi-square value of 286.39 and a p-value near 0. Since the p-value is less than 0.05, we reject the null hypothesis and conclude that the model predicting ‘HeartDisease’ with ‘Sex’ is statistically significant, warranting its use for further analysis.</p>
+<p><span class="math display">\[Logit(HeartDisease) = -1.051 + 1.590(SexMale) \]</span><strong>INTERPRETATION:</strong> The model predicts that males are approximately 4.90 times likely to risk heart disease compared to females.</p>
+</section>
+<section id="b.-multiple-logistic-regression" class="level4">
+<h4 class="anchored" data-anchor-id="b.-multiple-logistic-regression">B<strong>. Multiple Logistic Regression</strong></h4>
+<blockquote class="blockquote">
+<p><strong>I. BIVARIATE AND MULTIVARIATE EDA</strong></p>
+</blockquote>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="TiffanySun_FinalReport_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Please refer to Appendix #B for full numerical data summaries. In heart disease cases, age ranges from 31 to 77, with a mean of 56. MaxHR ranges from 60 to 126, with a mean of 127.66. RestingBP ranges from 0 to 145, with a mean of 134.19. In normal cases, age ranges from 28 to 76, with a mean of 50.55. MaxHR ranges from 69 to 150, with a mean of 148.15. RestingBP ranges from 80 to 140, with a mean of 130.18. This is further reinforced in the boxplots, where both Age and RestingBP have higher medians in heart disease cases, while MaxHR has a lower median in heart disease cases.</p>
+<p><strong>II. MODELING &amp; ASSESSMENT</strong></p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Stepwise Selection Results</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Step</th>
+<th style="text-align: right;">Df</th>
+<th style="text-align: right;">Deviance</th>
+<th style="text-align: right;">Resid. Df</th>
+<th style="text-align: right;">Resid. Dev</th>
+<th style="text-align: right;">AIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">917</td>
+<td style="text-align: right;">1262.136</td>
+<td style="text-align: right;">1264.136</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">+ MaxHR</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">159.11958</td>
+<td style="text-align: right;">916</td>
+<td style="text-align: right;">1103.017</td>
+<td style="text-align: right;">1107.017</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">+ Sex</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">57.84577</td>
+<td style="text-align: right;">915</td>
+<td style="text-align: right;">1045.171</td>
+<td style="text-align: right;">1051.171</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">+ Age</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">23.17421</td>
+<td style="text-align: right;">914</td>
+<td style="text-align: right;">1021.997</td>
+<td style="text-align: right;">1029.997</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The stepwise regression procedure selected the multiple logistic regression model based on the smallest residual deviance and AIC, which includes all predictors: ‘Sex,’ ‘Age,’ ‘MaxHR,’ and ‘RestingBP’ to predict the binary response variable ‘HeartDisease.’ Refer to Appendix #C for the model’s statistical summary.</p>
+<ul>
+<li><p>Linearity - The empirical logit plots, which examine the relationships between the log-odds of the response variable (HeartDisease) and each of the three quantitative variables—Age, MaxHR, and RestingBP—illustrate linearity with no signs of patterns.</p></li>
+<li><p>Independence - The variance inflation factors for all variables are less than two, which is indicative of no significant multicollinearity (Please refer to Appendix #D) This, combined with the fact that each subject is unique and cannot be altered by other subjects, satisfies the independence assumption.</p></li>
+<li><p>Randomness - Due to unclear data collection, randomness is questionable.</p></li>
+<li><p>Unusual Features - Given the results of Cook’s Distance Vs. Leverage model in Appendix #E, there is one data point (Subject #450) with unusually high leverage.</p></li>
+</ul>
+<p>Data Transformation:<br>
+The data for subject #450 is excluded and will be refitted using multiple logistic regression. Conditions are rechecked, and it is confirmed that there are no unusual features influencing the model, as shown in Appendix #E, H, and the empirical logit plot below. Refer to Appendix #G for statistical summary of the model.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="TiffanySun_FinalReport_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>IV. MODEL COMPARISONS</strong></p>
+<p>In the empirical logit plots, two models illustrate potential interaction effects, as their slopes appear to intersect at a point beyond the models. This suggests that MaxHR and RestingBP have varying effects on the likelihood of heart disease depending on gender.</p>
+<p>To determine the significance of the interaction terms and whether they should be included in the multiple logistic regression, two models are created with the interaction term added in ascending order (Refer to Appendix #I) for statistical summary of the models. They are then compared through a likelihood ratio test to determine the finalized model.</p>
+<ol type="1">
+<li>Model 1: HeartDisease ~ Sex + Age + MaxHR + RestingBP</li>
+<li>Model 2: HeartDisease ~ Sex + Age + MaxHR + RestingBP + RestingBP:Sex</li>
+<li>Model 3: HeartDisease ~ Sex + Age + MaxHR + RestingBP + RestingBP:Sex + MaxHR:Sex</li>
+</ol>
+<p>Given the results of the likelihood ratio test, only Model 2 has a chi-square value of 9.1147 with a p-value smaller than 0.05 (0.002 &lt; 0.05). Therefore, there is enough evidence to reject the null hypothesis. As such, the final model predicts ‘HeartDisease’ using all the main terms and the interaction term ‘RestingBP:Sex’.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\text{Logit(HeartDisease)} = -3.089 + 0.038(\text{Age}) - 0.030(\text{MaxHR}) + 0.032(\text{RestingBP}) \\
++ 5.733(\text{SexMale}) - 0.032(\text{RestingBP} \times \text{SexMale})
+\end{aligned}
+\]</span></p>
+<p><strong>INTERPRETATION:</strong> The model indicates that every yearly increase in age makes individuals approximately 1.04 times more likely to develop heart disease. Conversely, each additional heartbeat in maximum heart rate reduces the likelihood of heart disease by about 0.03 times. An increase of 1 mm/Hg in resting blood pressure is associated with a 1.03 times higher likelihood of heart disease. Males are approximately 308.89 times more likely to develop heart disease than females. Additionally, the interaction between resting blood pressure and sex suggests that for males, each additional mm/Hg of resting blood pressure decreases the odds of heart disease by 0.75.</p>
+</section>
+</section>
+<section id="discussion" class="level3">
+<h3 class="anchored" data-anchor-id="discussion">Discussion</h3>
+<p>The objective of this study was to explore the effects of gender, age, maximum heart rate, and resting blood pressure on heart disease risk, with a particular with a focus on gender and its interaction with other factors. Using data from the UCI Machine Learning Repository and logistic regression models, the study confirmed the significant influence of these factors on heart disease, also highlighting the interaction between resting blood pressure and gender. Key findings showed that both age and resting blood pressure increased heart disease risk, with being male raising the risk 4.9 times more than females alone. In contrast, maximum heart rate had a negative coefficient, a lower maximum heart rate was associated with higher risk, reflecting reduced cardiovascular weakness and reduced flexibility. The interaction term indicates that resting blood pressure has a weaker effect on heart disease risk for males than for females.</p>
+<p>These results are consistent with existing research: Increased age and lower maximum heart rate signifies reduced cardiovascular function and efficiency, while high resting blood pressure exacerbates the risk by enlarging the left ventricle, making the heart less effective at pumping blood.<sup>8,12,13</sup> Gender differences are also significant, with men being biologically predisposed to higher blood pressure and women experiencing a more direct effect of resting blood pressure, especially after menopause.<sup>12</sup> This is due to the decline in estrogen levels after menopause, which increases women’s vulnerability to heart disease.<sup>12</sup> As such, women would experience a more pronounced effect of resting blood pressure, thereby posing a heightened risk to heart disease.</p>
+<p><strong>I. Limitations</strong></p>
+<p>This study has several limitations. First, the dataset combines records from the ‘Heart Disease’ and ‘Statlog (Heart)’ datasets in the UCI Machine Learning Repository. While the ‘Heart Disease’ dataset mentions data collected from patients undergoing angiography at specific medical sites, its sampling methods are unspecified. Additionally, the ‘Statlog (Heart)’ dataset lacks details about its data collection procedures, introducing uncertainty in the study’s interpretability. Despite these issues, the study proceeded with caution for the final project. Furthermore, the dataset has a gender imbalance, with 725 male and 193 female participants, which may introduce bias and affect the reliability and interpretability of the results.</p>
+<p><strong>II. Implications</strong></p>
+<p>Future research should place emphasis on transparent data collection, including detailed sampling methods and patient demographics, to ensure valid and interpretable results. Given the varying effects of resting blood pressure on heart disease by gender, further studies should explore how biological and physiological factors interact with known risk factors, providing deeper insights into the relationship of heart disease and gender. Longitudinal studies would also help model long-term effects of variables like maximum heart rate, resting blood pressure, and gender, improving accuracy and reliable predictions. Overall, the study emphasizes the impact of age, gender, maximum heart rate, and resting blood pressure on heart disease, particularly the varying gender-based effects of resting blood pressure. Addressing the research gaps and limitations, as discussed before improve the accuracy and reliable predictions, which can be used to develop better heart disease prevention and diagnosis strategies, thereby also reducing gender disparities in treatment.</p>
+<div style="page-break-after: always;"></div>
+</section>
+<section id="appendix" class="level3">
+<h3 class="anchored" data-anchor-id="appendix">Appendix</h3>
+<p>A. Summary of Statistics for the model ‘m1’ predicting ‘HeartDisease’ with ‘Sex’</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">msummary</span>(m1)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Coefficients:
+            Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)  -1.0508     0.1643  -6.396  1.6e-10 ***
+SexMale       1.5904     0.1814   8.766  &lt; 2e-16 ***
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 1262.1  on 917  degrees of freedom
+Residual deviance: 1175.0  on 916  degrees of freedom
+AIC: 1179
+
+Number of Fisher Scoring iterations: 4</code></pre>
+</div>
+</div>
+<p>B. Bivariate Statistics: Age</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 6%">
+<col style="width: 4%">
+<col style="width: 10%">
+<col style="width: 4%">
+<col style="width: 6%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 6%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">HeartDisease</th>
+<th style="text-align: right;">min</th>
+<th style="text-align: right;">Q1</th>
+<th style="text-align: right;">median</th>
+<th style="text-align: right;">Q3</th>
+<th style="text-align: right;">max</th>
+<th style="text-align: right;">mean</th>
+<th style="text-align: right;">sd</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">missing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">50.55122</td>
+<td style="text-align: right;">9.444915</td>
+<td style="text-align: right;">410</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">55.89961</td>
+<td style="text-align: right;">8.727056</td>
+<td style="text-align: right;">508</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Bivariate Statistics: Age</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 5%">
+<col style="width: 5%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 5%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 5%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">HeartDisease</th>
+<th style="text-align: right;">min</th>
+<th style="text-align: right;">Q1</th>
+<th style="text-align: right;">median</th>
+<th style="text-align: right;">Q3</th>
+<th style="text-align: right;">max</th>
+<th style="text-align: right;">mean</th>
+<th style="text-align: right;">sd</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">missing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">134</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">165.00</td>
+<td style="text-align: right;">202</td>
+<td style="text-align: right;">148.1512</td>
+<td style="text-align: right;">23.28807</td>
+<td style="text-align: right;">410</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">112</td>
+<td style="text-align: right;">126</td>
+<td style="text-align: right;">144.25</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">127.6555</td>
+<td style="text-align: right;">23.38692</td>
+<td style="text-align: right;">508</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Bivariate Statistics: Age</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 6%">
+<col style="width: 6%">
+<col style="width: 10%">
+<col style="width: 6%">
+<col style="width: 6%">
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 6%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">HeartDisease</th>
+<th style="text-align: right;">min</th>
+<th style="text-align: right;">Q1</th>
+<th style="text-align: right;">median</th>
+<th style="text-align: right;">Q3</th>
+<th style="text-align: right;">max</th>
+<th style="text-align: right;">mean</th>
+<th style="text-align: right;">sd</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">missing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">No</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">190</td>
+<td style="text-align: right;">130.1805</td>
+<td style="text-align: right;">16.49958</td>
+<td style="text-align: right;">410</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">145</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">134.1850</td>
+<td style="text-align: right;">19.82868</td>
+<td style="text-align: right;">508</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>C. Summary of Statistics for the model ‘m2’ predicting ‘HeartDisease’ with ‘Sex’, ‘Age’, ‘RestingBP’, and ‘MaxHR’</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Coefficients:
+             Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)  0.331579   0.915613   0.362    0.717    
+Age          0.039206   0.009077   4.319 1.57e-05 ***
+SexMale      1.460560   0.195878   7.456 8.89e-14 ***
+RestingBP    0.005342   0.004270   1.251    0.211    
+MaxHR       -0.029503   0.003511  -8.403  &lt; 2e-16 ***
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 1262.1  on 917  degrees of freedom
+Residual deviance: 1020.4  on 913  degrees of freedom
+AIC: 1030.4
+
+Number of Fisher Scoring iterations: 4</code></pre>
+</div>
+</div>
+<p>D. Variance Inflation Factor Test</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Variance Inflation Factor (VIF) for Predictors and Multicollinearity Status </caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">VIF</th>
+<th style="text-align: left;">Multicollinear</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Age</td>
+<td style="text-align: right;">1.145</td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sex</td>
+<td style="text-align: right;">1.012</td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RestingBP</td>
+<td style="text-align: right;">1.061</td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MaxHR</td>
+<td style="text-align: right;">1.077</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>E. Cook’s Dist vs Leverage for m2 (Left) and m3 (Right)</p>
+<div class="cell" data-fig.wid="5">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="TiffanySun_FinalReport_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>F. Data Point Corresponding to Extreme High Leverage Point</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>extremely_high_leverage_point</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>450 
+450 </code></pre>
+</div>
+</div>
+<p>G. Summary of Statistics for the model ‘m3’ excluding data point #450 predicting ‘HeartDisease’ with ‘Sex’, ‘Age’, ‘RestingBP’, and ‘MaxHR’</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Coefficients:
+             Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)  0.183637   0.921671   0.199    0.842    
+SexMale      1.458917   0.196134   7.438 1.02e-13 ***
+Age          0.038169   0.009105   4.192 2.77e-05 ***
+MaxHR       -0.029682   0.003518  -8.437  &lt; 2e-16 ***
+RestingBP    0.007050   0.004447   1.585    0.113    
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 1261.0  on 916  degrees of freedom
+Residual deviance: 1018.2  on 912  degrees of freedom
+AIC: 1028.2
+
+Number of Fisher Scoring iterations: 4</code></pre>
+</div>
+</div>
+<p>H. VIF Test of m3</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Variance Inflation Factor (VIF) for Predictors and Multicollinearity Status </caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">VIF</th>
+<th style="text-align: left;">Multicollinear</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sex</td>
+<td style="text-align: right;">1.012</td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Age</td>
+<td style="text-align: right;">1.151</td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MaxHR</td>
+<td style="text-align: right;">1.078</td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RestingBP</td>
+<td style="text-align: right;">1.067</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>I. Summary of Statistics for the model ‘m4’ predicting ‘HeartDisease’ with ‘Sex’, ‘Age’, ‘RestingBP’, ‘MaxHR’, and ‘RestingBP:SexMale’.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Coefficients:
+                   Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)       -3.089364   1.484244  -2.081 0.037394 *  
+Age                0.038243   0.009142   4.183 2.88e-05 ***
+MaxHR             -0.030160   0.003544  -8.511  &lt; 2e-16 ***
+RestingBP          0.031600   0.009742   3.244 0.001180 ** 
+SexMale            5.733437   1.488778   3.851 0.000118 ***
+RestingBP:SexMale -0.031681   0.010862  -2.917 0.003538 ** 
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 1261  on 916  degrees of freedom
+Residual deviance: 1009  on 911  degrees of freedom
+AIC: 1021
+
+Number of Fisher Scoring iterations: 4</code></pre>
+</div>
+</div>
+<p>Summary of Statistics for the model ‘m5’ predicting ‘HeartDisease’ with ‘Sex’, ‘Age’, ‘RestingBP’, ‘MaxHR’, ‘MaxHR:SexMale’, ‘SexFemale:RestingBP’, and ‘SexMale:RestingBP’.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Coefficients:
+                      Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)         -4.4278476  1.7463477  -2.535  0.01123 *  
+Age                  0.0376766  0.0091539   4.116 3.86e-05 ***
+MaxHR               -0.0193601  0.0081847  -2.365  0.01801 *  
+SexMale              7.4402550  1.8961840   3.924 8.72e-05 ***
+MaxHR:SexMale       -0.0130733  0.0090073  -1.451  0.14666    
+SexFemale:RestingBP  0.0305362  0.0094510   3.231  0.00123 ** 
+SexMale:RestingBP   -0.0002518  0.0050365  -0.050  0.96013    
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 1261  on 916  degrees of freedom
+Residual deviance: 1007  on 910  degrees of freedom
+AIC: 1021
+
+Number of Fisher Scoring iterations: 4</code></pre>
+</div>
+</div>
+</section>
+<section id="bibliography" class="level3">
+<h3 class="anchored" data-anchor-id="bibliography">BIBLIOGRAPHY</h3>
+<ol type="1">
+<li>Bozkurt, B., Ahmad, T., Alexander, K., Baker, W. L., Bosak, K., Breathett, K., Carter, S., Drazner, M. H., Dunlay, S. M., Fonarow, G. C., Greene, S. J., Heidenreich, P., Ho, J. E., Hsich, E., Ibrahim, N. E., Jones, L. M., Khan, S. S., Khazanie, P., Koelling, T., Lee, C. S., … WRITING COMMITTEE MEMBERS (2024). HF STATS 2024: Heart Failure Epidemiology and Outcomes Statistics An Updated 2024 Report from the Heart Failure Society of America. <em>Journal of cardiac failure</em>, S1071-9164(24)00232-X. Advance online publication. <a href="https://doi.org/10.1016/j.cardfail.2024.07.001" class="uri">https://doi.org/10.1016/j.cardfail.2024.07.001</a></li>
+<li>Brunner-La Rocca, H. P., Fleischhacker, L., Golubnitschaja, O., Heemskerk, F., Helms, T., Hoedemakers, T., Allianses, S. H., Jaarsma, T., Kinkorova, J., Ramaekers, J., Ruff, P., Schnur, I., Vanoli, E., Verdu, J., &amp; Zippel-Schultz, B. (2016). Challenges in personalised management of chronic diseases-heart failure as prominent example to advance the care process. <em>The EPMA journal</em>, <em>7</em>(1), 2. <a href="https://doi.org/10.1186/s13167-016-0051-9" class="uri">https://doi.org/10.1186/s13167-016-0051-9</a></li>
+<li>Fedesoriano. (September 2021). Heart Failure Prediction Dataset. Retrieved [Date Retrieved] from <a href="https://www.kaggle.com/fedesoriano/heart-failure-prediction" class="uri">https://www.kaggle.com/fedesoriano/heart-failure-prediction</a>.</li>
+<li>Fryar CD, Chen T-C, Li X. Prevalence of uncontrolled risk factors for cardiovascular disease: United States, 1999–2010. <em>NCHS Data Brief</em>. 2012;(103):1–8.</li>
+<li>Hajar R. (2017). Risk Factors for Coronary Artery Disease: Historical Perspectives. <em>Heart views : the official journal of the Gulf Heart Association</em>, <em>18</em>(3), 109–114. <a href="https://doi.org/10.4103/HEARTVIEWS.HEARTVIEWS_106_17" class="uri">https://doi.org/10.4103/HEARTVIEWS.HEARTVIEWS_106_17</a></li>
+<li>Institute of Medicine (US) Committee on a National Surveillance System for Cardiovascular and Select Chronic Diseases. A Nationwide Framework for Surveillance of Cardiovascular and Chronic Lung Diseases. Washington (DC): National Academies Press (US); 2011. 2, Cardiovascular Disease. Available from: <a href="https://www.ncbi.nlm.nih.gov/books/NBK83160/" class="uri">https://www.ncbi.nlm.nih.gov/books/NBK83160/</a></li>
+<li>Jakovljevic D. G. (2018). Physical activity and cardiovascular aging: Physiological and molecular insights. <em>Experimental gerontology</em>, <em>109</em>, 67–74. <a href="https://doi.org/10.1016/j.exger.2017.05.016" class="uri">https://doi.org/10.1016/j.exger.2017.05.016</a></li>
+<li>Janosi, A., Steinbrunn, W., Pfisterer, M., &amp; Detrano, R. (1989). Heart Disease [Dataset]. UCI Machine Learning Repository. <a href="https://doi.org/10.24432/C52P4X" class="uri">https://doi.org/10.24432/C52P4X</a>.</li>
+<li>Mayo Clinic Staff. (2023). High blood pressure dangers: Hypertension’s effects on your body. Mayo Clinic. <a href="https://www.mayoclinic.org/diseases-conditions/high-blood-pressure/in-depth/high-blood-pressure/art-20045868#" class="uri">https://www.mayoclinic.org/diseases-conditions/high-blood-pressure/in-depth/high-blood-pressure/art-20045868</a></li>
+<li>National Center for Health Statistics. Multiple Cause of Death 2018–2022 on CDC WONDER Database. Accessed May 3, 2024. <a href="https://wonder.cdc.gov/mcd.html" class="uri">https://wonder.cdc.gov/mcd.html</a></li>
+<li>Nora Eccles Harrison Cardiovascular Research &amp; Training Institute. (n.d.). <em>2024 Heart Disease Statistics and Their Implications for Public Health</em>. CVRTI. <a href="https://cvrti.utah.edu/2024-heart-disease-statistics-and-their-implications/" class="uri">https://cvrti.utah.edu/2024-heart-disease-statistics-and-their-implications/</a></li>
+<li>Reckelhoff J. F. (2001). Gender differences in the regulation of blood pressure. <em>Hypertension (Dallas, Tex. : 1979)</em>, <em>37</em>(5), 1199–1208. <a href="https://doi.org/10.1161/01.hyp.37.5.1199" class="uri">https://doi.org/10.1161/01.hyp.37.5.1199</a></li>
+<li>Saheera, S., &amp; Krishnamurthy, P. (2020). Cardiovascular Changes Associated with Hypertensive Heart Disease and Aging. <em>Cell transplantation</em>, <em>29</em>, 963689720920830. <a href="https://doi.org/10.1177/0963689720920830" class="uri">https://doi.org/10.1177/0963689720920830</a></li>
+<li>Statlog (Heart) [Dataset]. UCI Machine Learning Repository. <a href="https://doi.org/10.24432/C57303" class="uri">https://doi.org/10.24432/C57303</a>.</li>
+<li>World Health Organization. (2021). Cardiovascular diseases (CVDs) [Fact sheet].</li>
+</ol>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
