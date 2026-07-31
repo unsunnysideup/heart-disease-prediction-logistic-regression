@@ -5,6 +5,9 @@ latex_engine: xelatex
 format:
   html:
     theme: litera
+    toc: true
+    toc_depth: 3
+    toc_float: true
 
 
 ---
